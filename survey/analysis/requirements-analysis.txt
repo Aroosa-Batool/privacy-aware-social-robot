@@ -1,0 +1,17 @@
+# The thesis tables and figures were regenerated with CPython 3.12.15.
+numpy==2.0.2
+pandas==2.3.3
+scipy==1.13.1
+matplotlib==3.9.4
+
+# Dependencies used for numerical output, dates, fonts and image rendering.
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
+kiwisolver==1.5.1
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6

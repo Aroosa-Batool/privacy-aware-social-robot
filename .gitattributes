@@ -1,0 +1,9 @@
+# Research inputs are supplied separately from the source release.
+/logs export-ignore
+/data export-ignore
+/models export-ignore
+/survey/results-survey*.csv export-ignore
+/survey/results-clean.csv export-ignore
+/survey/analysis/out export-ignore
+/survey/analysis/codebook.csv export-ignore
+/survey/analysis/codebook_coder2.csv export-ignore
