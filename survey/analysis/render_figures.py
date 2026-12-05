@@ -20,9 +20,12 @@ POLICIES = {
     "C": ("Ask for consent once and remember", "#50aa8d"),
 }
 # Two-line policy names for narrow axis labels and table cells.
-POLICY_LINES = {"A": ["No consent"], "B": ["Always ask for consent"],
+POLICY_LINES = {"A": ["No consent"], "B": ["Always ask", "for consent"],
                 "C": ["Ask for consent", "once and remember"]}
 RANK_COLOURS = ["#205f73", "#77adb6", "#e5c9a7", "#ac6548"]
+# Width of \linewidth in the thesis (15 cm). Figures are drawn at this width so that
+# LaTeX does not scale them and the font sizes below are the printed sizes (at least 8 pt).
+PRINT_WIDTH = 5.91
 MDMT_CITE = "malle2023mdmt,ullman2023mdmt"
 # group -> title, axis label, scale endpoints, instrument citations
 INSTRUMENTS = {
@@ -64,8 +67,8 @@ def plot_policies(scores, descriptions, pairs, group, directory):
     measures = descriptions[["measure", "label"]].drop_duplicates()
     p_values = pairs.set_index(["measure", "first", "second"]).p_holm
     is_subscale = group == "mdmt_subscales"
-    fig, ax = plt.subplots(figsize=(6.1, 3.12 if is_subscale else 2.85))
-    fig.subplots_adjust(left=.085, right=.99, bottom=.235, top=.685 if is_subscale else .72)
+    fig, ax = plt.subplots(figsize=(PRINT_WIDTH, 3.3 if is_subscale else 3.05))
+    fig.subplots_adjust(left=.09, right=.99, bottom=.27, top=.70 if is_subscale else .735)
     centres = np.arange(len(measures))
     offsets = {"A": -.27, "B": 0, "C": .27}
     trans = ax.get_xaxis_transform()
@@ -109,8 +112,9 @@ def plot_policies(scores, descriptions, pairs, group, directory):
         ax.axhline(0, color="#59666d", linestyle="--", linewidth=.8)
     handles = [Patch(facecolor=c, edgecolor="#384857", lw=.6, label=lab)
                for lab, c in POLICIES.values()]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.53, .072), ncol=3,
-               handlelength=1.3, handletextpad=.42, columnspacing=1.4, frameon=False, fontsize=8.1)
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.53, .095), ncol=3,
+               handlelength=1.3, handletextpad=.42, columnspacing=1.2,
+               frameon=False, fontsize=8.6)
     sizes = descriptions.groupby("policy").n.unique()
     if sizes.map(len).eq(1).all():
         per_policy = sizes.str[0]
@@ -118,9 +122,9 @@ def plot_policies(scores, descriptions, pairs, group, directory):
                   else "n = " + ", ".join(map(str, per_policy)) + " (legend order)")
     else:
         sample = "Participants per score vary"
-    fig.text(.53, .028, f"{sample}   ·   Brackets show Holm-adjusted p across 30 paired tests;"
+    fig.text(.5, .022, f"{sample}  ·  Brackets: Holm-adjusted p across 30 paired tests;"
              " bold: p < .05",
-             ha="center", color="#414d54", fontsize=7.3)
+             ha="center", color="#2f3a40", fontsize=8)
     save_plot(fig, directory, f"fig_{group}")
 
 
@@ -132,13 +136,13 @@ def plot_agreement(scores, directory):
     n = scores.id.nunique()
     complete = denominators.eq(n).all().all()
 
-    fig, axes = plt.subplots(1, 3, sharey=True, figsize=(7.1, 2.77))
-    fig.subplots_adjust(left=.224, right=.972, bottom=.244, top=.695, wspace=.26)
-    fig.text(.012, .959, "Agreement with each disclosure policy", va="top",
-             fontsize=14.0, weight="bold")
+    fig, axes = plt.subplots(1, 3, sharey=True, figsize=(PRINT_WIDTH, 2.75))
+    fig.subplots_adjust(left=.232, right=.965, bottom=.25, top=.70, wspace=.3)
+    fig.text(.012, .965, "Agreement with each disclosure policy", va="top",
+             fontsize=11.5, weight="bold")
     # Each policy can include a different number of participants, so bars show the share.
     subtitle = "Percentage of included participants who agreed (labels: agreed / included)"
-    fig.text(.012, .825, subtitle, va="top", fontsize=8.9)
+    fig.text(.012, .85, subtitle, va="top", fontsize=8.6)
 
     rows = np.arange(len(POLICIES))
     colours = [colour for _, colour in POLICIES.values()]
@@ -151,27 +155,27 @@ def plot_agreement(scores, directory):
         ax.barh(rows, shares, height=.49, color=colours, zorder=2)
         for y, (share, value, total) in enumerate(zip(shares, values, answered)):
             ax.annotate(f"{value}/{total}", (share, y), xytext=(3, 0), textcoords="offset points",
-                        va="center", ha="left", color="#182a35", weight="bold", fontsize=8.7)
-        ax.set_title(title, fontsize=9.6, weight="bold", pad=4)
+                        va="center", ha="left", color="#182a35", weight="bold", fontsize=8.6)
+        ax.set_title(title, fontsize=9.4, weight="bold", pad=4)
         ax.set_xlim(0, 100)
         ax.set_xticks([0, 25, 50, 75, 100])
-        ax.tick_params(axis="both", length=0, labelsize=8.1, pad=3)
+        ax.tick_params(axis="both", length=0, labelsize=8.4, pad=3)
         ax.set_axisbelow(True)
         ax.grid(axis="x", color="#dce1e4", linewidth=.65)
         for spine in ax.spines.values():
             spine.set_visible(False)
     note = "Agreement includes “somewhat agree”, “agree” and “strongly agree”."
     if complete:
-        note += f" The same {n} participants rated all three policies."
+        note += f"\nThe same {n} participants rated all three policies."
     else:
-        note += " Ratings count when the story’s check was answered correctly."
-    fig.text(.012, .045, note, va="bottom", fontsize=7.3)
+        note += "\nRatings count when the story’s check was answered correctly."
+    fig.text(.012, .03, note, va="bottom", color="#2f3a40", fontsize=8)
     save_plot(fig, directory, "fig_agreement")
 
 
 def plot_rankings(ranks, directory):
-    fig, axes = plt.subplots(2, 1, figsize=(6.1, 3.72), gridspec_kw={"height_ratios": [3, 4]})
-    fig.subplots_adjust(left=.355, right=.985, bottom=.12, top=.915, hspace=.58)
+    fig, axes = plt.subplots(2, 1, figsize=(PRINT_WIDTH, 3.8), gridspec_kw={"height_ratios": [3, 4]})
+    fig.subplots_adjust(left=.405, right=.985, bottom=.12, top=.915, hspace=.58)
     headings = {"Sensing": "Detecting a bystander", "Handling": "Handling a private reminder"}
     for ax, (group, title) in zip(axes, headings.items()):
         data = ranks[ranks.group.eq(group)]
@@ -189,13 +193,13 @@ def plot_rankings(ranks, directory):
         ax.invert_yaxis()
         ax.set_title(title, loc="left", fontsize=10, weight="semibold", pad=4)
         ax.set_xticks([])
-        ax.tick_params(axis="y", length=0, labelsize=8, pad=4)
+        ax.tick_params(axis="y", length=0, labelsize=8.6, pad=4)
         for spine in ax.spines.values():
             spine.set_visible(False)
     handles = [Patch(facecolor=c, label=label) for c, label in
                zip(RANK_COLOURS, ["1st choice", "2nd choice", "3rd choice", "4th choice"])]
     fig.legend(handles=handles, loc="lower center", frameon=False, ncol=4,
-               handlelength=1.5, columnspacing=1.6, fontsize=8.2)
+               handlelength=1.5, columnspacing=1.6, fontsize=8.6)
     save_plot(fig, directory, "fig_rankings")
 
 
