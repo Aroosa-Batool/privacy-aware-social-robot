@@ -115,25 +115,6 @@ Default tests need no robot: they use stand-in devices from `tests/support/` on 
 With the robot connected, run `PASR_HW_TESTS=1 uv run pytest -m hardware`. CI runs the checks on
 Ubuntu and macOS, plus the watch app syntax check and the survey statistics tests.
 
-## Thesis results
-
-**Survey analysis** runs in its own pinned environment and needs the questionnaire export at
-`survey/results-survey841423.csv` (not in the repository; see
-[survey/analysis/README.md](survey/analysis/README.md)):
-
-```bash
-uv run --no-project --python 3.12.15 --with-requirements survey/analysis/requirements-analysis.txt \
-  python survey/analysis/analyze_survey.py
-# statistics tests (no data needed)
-uv run --no-project --python 3.12.15 --with-requirements survey/analysis/requirements-analysis.txt \
-  python -m unittest discover -s survey/analysis -p "test_*.py"
-```
-
-**Prototype results** are rebuilt from the archived database and logs with
-`research/prototype_results.py`; see [research/README.md](research/README.md).
-
-**Source ZIP** with the research data excluded:
-`git archive --format=zip --prefix=privacy-aware-robot/ -o ../privacy-aware-robot-source.zip HEAD`
 
 ## License
 
