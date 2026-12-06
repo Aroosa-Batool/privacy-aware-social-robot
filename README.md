@@ -11,6 +11,8 @@ experiment on the same input.
 **Documentation:** <https://aroosa-batool.github.io/privacy-aware-social-robot/> (dashboard tour,
 hardware setup, privacy model, every command and setting, design decisions).
 
+**Demo video:** <https://drive.google.com/file/d/16QbRBuv9yOzsFLh94BOO3YqWIAsLlt5H/view?usp=sharing>
+
 
 ## Requirements
 
